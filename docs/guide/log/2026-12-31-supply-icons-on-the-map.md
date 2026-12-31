@@ -19,6 +19,8 @@ Files, in `web/src/app/world/map/`:
 - `map-page.ts`, `.html`: the lists moved out of the page into the module.
 - `web/e2e/supply-on-the-map.spec.ts` (new): the page test. **Its item icons are drawn by the test,** because the recorded answers hold no game icons.
 
+`/code-review` found two faults, now fixed. Selecting a source always went back to zoom 1, where two that had just come apart merged again: the map now stays as close as it was, for a click in the lists too (`map-view.ts`, `keepsACloserZoom`). And sources of different items in one place hid each other at every zoom: the second now stands below the first.
+
 ## Points worth noticing
 
 No .NET this time. In the primer: **Leaflet stacks markers from north to south**, so an icon would cover the amount of the one above it.
@@ -30,6 +32,7 @@ No .NET this time. In the primer: **Leaflet stacks markers from north to south**
 ## Shortcuts
 
 - **The rows of the two tabs are still written out in the page's template.** The deep version is a tab component of its own per supply, as Drones has; not now, because the rows didn't change.
+- **What is left of a source, and that less than 0.1% doesn't count,** are worked out in the web app, and the legend's 30 minutes repeats `SteadyState.ConfirmedMinutes`. The deep version is the analysis answer saying both; not now, because it changes the API.
 - **Every icon is drawn anew after each zoom.** The deep version changes only the groups that merge or come apart; not now, because a world has tens of sources, not thousands.
 
 ## Technical choices to overrule
@@ -40,4 +43,5 @@ No .NET this time. In the primer: **Leaflet stacks markers from north to south**
 - **Merged sources that no zoom takes apart,** such as containers on top of each other, are selected one after another by clicking again.
 - **Without imported game icons** the initials of the item are shown.
 - **Not drawn:** a source whose place isn't known, and one that gives nothing.
-- **Icons of different items can still cover each other** when zoomed out: the ticket merges only the same item.
+- **Icons of different items can still cover each other** when zoomed out: the ticket merges only the same item. Zooming in takes them apart.
+- **Two icons merge when the largest icons would overlap,** also when both are small.
