@@ -52,3 +52,26 @@ On a screen narrower than 600 pixels the rail is a bar of tabs along the bottom 
 
 ## Amendment 2026-11-25: no Explanation tab on the optimal arrangement
 Decided by the owner (step 109): the optimal arrangement has no findings to explain, so the shell leaves its Explanation tab out there (`App.explains`), as it leaves out the snapshot picker (`App.picksSnapshot`). Every other World page keeps it.
+
+## Amendment 2026-12-31: the open tab decides what the map shows
+Decided by the owner on the prototype of #565, and in the questions before #570:
+
+| Open tab | On the map |
+|---|---|
+| Trains, Rail design | rails and signals as before; vehicle paths and flight lines faded |
+| Vehicles, Path design | vehicle paths, stations and vehicles as before; rails, signals and flight lines faded |
+| Drones | flight lines as before; rails, signals and vehicle paths faded |
+| Factories, Arrangements | only buildings (storage and tanks included) and foundations |
+| Pipe design | only pipes with their pumps, junctions and valves, and the marks of the ticked risks |
+| Resource nodes | only the nodes and the foundations |
+| Unused supply | buildings and foundations as before; belts and pipes faded; rails, vehicle paths and flight lines hidden |
+| Unknown supply | buildings and foundations as before; all lines faded |
+| Any other tab, or the sidebar closed | everything |
+
+- **Fading** (to 15%) never touches buildings or foundations. The map's picture gets darker and greyer on every tab that fades, and on Pipe design. While a tab's own layer is switched off, nothing fades.
+- **A highlighted factory keeps its own belts and pipes** on Factories; all other lines are hidden there.
+- **Train platforms are ordinary buildings** wherever the rails are faded or hidden.
+- **A layer's button is away while the tab hides that layer,** and keeps its setting. Where the tab only fades the layer, the button stays and works.
+- **Closing the sidebar** keeps the last tab's risk marks and the picked risk on the map, and the resource nodes when that tab was theirs; everything else is at full strength.
+- **The legend lists only what the tab shows,** not what it fades.
+- **Arrangements no longer shows the resource nodes** (#205). The page of an arrangement doesn't change, and neither does the 3D view.
