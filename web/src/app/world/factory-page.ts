@@ -1,4 +1,4 @@
-import { Component, ElementRef, inject, input, resource, viewChild } from '@angular/core';
+import { Component, ElementRef, inject, input, viewChild } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
@@ -17,13 +17,12 @@ import { OutputDestination } from '../api/models/output-destination';
 import { OutputDestinationKind } from '../api/models/output-destination-kind';
 import { CatalogNames } from '../shared/catalog-names';
 import { megawatts, perMinute } from '../shared/display';
-import { problemMessage, whenAnalysed } from '../shared/problem';
+import { followedAnswer } from '../shared/followed-answer';
 import { AreaPage } from './area/area-page';
 import { FactoryDeletion } from './factory-deletion';
 import { FactoryDraft } from './factory-draft';
 import { FindingsSummary } from './findings-summary';
 import { GameIcon } from '../shared/game-icon';
-import { loaded } from '../shared/loaded';
 
 @Component({
   selector: 'app-factory-page',
@@ -120,10 +119,9 @@ export class FactoryPage {
   protected readonly view = viewChild(AreaPage);
   private readonly viewElement = viewChild(AreaPage, { read: ElementRef });
 
-  protected readonly analysis = resource({
+  protected readonly analysis = followedAnswer({
     params: () => ({ id: this.id(), factoryId: this.factoryId() }),
-    loader: ({ params, abortSignal }) =>
-      whenAnalysed(() => this.api.invoke$Response(analyseFactory, params), abortSignal),
+    ask: (params) => this.api.invoke$Response(analyseFactory, params),
   });
 
   constructor() {
@@ -188,7 +186,7 @@ export class FactoryPage {
   }
 
   protected async delete(): Promise<void> {
-    const name = loaded(this.analysis)?.name;
+    const name = this.analysis.latest()?.name;
     if (!name || !(await this.deletion.confirmAndDelete({ factoryId: this.factoryId(), name })))
       return;
     await this.router.navigate(['/snapshots', this.id(), 'map']);
@@ -196,6 +194,4 @@ export class FactoryPage {
 
   protected readonly perMinute = perMinute;
   protected readonly megawatts = megawatts;
-  protected readonly problem = problemMessage;
-  protected readonly loaded = loaded;
 }

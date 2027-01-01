@@ -32,7 +32,8 @@ import { previewFactory } from '../../api/fn/world/preview-factory';
 import { FootprintDocument } from '../../api/models/footprint-document';
 import { CatalogNames } from '../../shared/catalog-names';
 import { megawatts, percent, perMinute, positionInMetres } from '../../shared/display';
-import { problemMessage, whenAnalysed } from '../../shared/problem';
+import { followedAnswer } from '../../shared/followed-answer';
+import { problemMessage } from '../../shared/problem';
 import { buildableText } from '../buildable-text';
 import { contentEntries, Contents, statusLabels } from '../map/map-model';
 import { MachineStatus, conveyorColours, statusColours } from '../piece-colour';
@@ -184,10 +185,9 @@ export class AreaPage {
     params: () => ({ id: this.id() }),
     loader: ({ params }) => this.api.invoke(getWorldMap, params),
   });
-  protected readonly analysis = resource({
+  protected readonly analysis = followedAnswer({
     params: () => ({ id: this.id() }),
-    loader: ({ params, abortSignal }) =>
-      whenAnalysed(() => this.api.invoke$Response(analyseSnapshot, params), abortSignal),
+    ask: (params) => this.api.invoke$Response(analyseSnapshot, params),
   });
   protected readonly problem = problemMessage;
   protected readonly loaded = loaded;
@@ -224,7 +224,7 @@ export class AreaPage {
   private readonly says = computed(() =>
     buildableText(
       {
-        analysis: loaded(this.analysis),
+        analysis: this.analysis.latest(),
         truckStations: loaded(this.world)?.truckStations ?? [],
         factories: loaded(this.factories) ?? [],
       },
@@ -274,7 +274,7 @@ export class AreaPage {
     buildings: this.buildings,
     shown: this.shown.drawn,
     lit: this.shown.lit,
-    analysis: () => loaded(this.analysis),
+    analysis: () => this.analysis.latest(),
     factories: () => loaded(this.factories),
     connected: this.connected,
     defining: this.draft.defining,

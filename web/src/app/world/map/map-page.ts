@@ -57,7 +57,8 @@ import { nodeKey, nodeKinds, Purities, shownNodes } from './node-filter';
 import { supplyOnTheMap } from './supply-on-the-map';
 import { CatalogNames } from '../../shared/catalog-names';
 import { perMinute, positionInMetres } from '../../shared/display';
-import { problemMessage, whenAnalysed } from '../../shared/problem';
+import { followedAnswer } from '../../shared/followed-answer';
+import { problemMessage } from '../../shared/problem';
 import { runSummary } from '../arrangement/run-settings';
 import { AreaDrag, AreaSelection, ctrlOrCommand } from './area-selection';
 import { Area } from '../area/area-model';
@@ -143,10 +144,9 @@ export class MapPage {
     params: () => this.snapshotParams(),
     loader: ({ params }) => this.api.invoke(getWorldMap, params),
   });
-  protected readonly analysis = resource({
+  protected readonly analysis = followedAnswer({
     params: () => this.snapshotParams(),
-    loader: ({ params, abortSignal }) =>
-      whenAnalysed(() => this.api.invoke$Response(analyseSnapshot, params), abortSignal),
+    ask: (params) => this.api.invoke$Response(analyseSnapshot, params),
   });
   protected readonly nodes = resource({ loader: () => this.api.invoke(getResourceNodes) });
   protected readonly mapArt = inject(MapArt).art;
@@ -210,7 +210,7 @@ export class MapPage {
     () => loaded(this.world),
     () => this.openTab(),
     (item) => this.names.item(item),
-    () => loaded(this.analysis)?.truckStations,
+    () => this.analysis.latest()?.truckStations,
     this.view,
     () => this.layers.strength('vehiclePaths'),
     () => this.sidebar.show(VehiclesTabKey),
@@ -262,7 +262,7 @@ export class MapPage {
   private readonly says = computed(() =>
     buildableText(
       {
-        analysis: loaded(this.analysis),
+        analysis: this.analysis.latest(),
         truckStations: loaded(this.world)?.truckStations ?? [],
         factories: loaded(this.factories) ?? [],
       },
@@ -290,7 +290,7 @@ export class MapPage {
     return colour ? { slabs: new Set(factory.slabs), colour } : null;
   });
   private readonly highlight = computed((): Highlight | null => {
-    const shown = buildingsShown(loaded(this.analysis), this.shownStatus());
+    const shown = buildingsShown(this.analysis.latest(), this.shownStatus());
     if (shown) return { of: 'status', pieces: shown };
     const factory = this.highlightedFactory();
     return factory
@@ -321,7 +321,7 @@ export class MapPage {
       void this.router.navigate(['/snapshots', this.id(), 'factories', factoryId]),
   });
   protected readonly supply = supplyOnTheMap({
-    analysis: () => loaded(this.analysis),
+    analysis: () => this.analysis.latest(),
     listed: () => this.layers.listsSupply(),
     chosen: this.focus,
     choose: (focus) =>

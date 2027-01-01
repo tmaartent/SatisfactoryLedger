@@ -11,7 +11,6 @@ import { RailDesignRisksResponse } from '../../api/models/rail-design-risks-resp
 import { SignalResponse } from '../../api/models/signal-response';
 import { TrackPosition } from '../../api/models/track-position';
 import { Position } from '../../shared/display';
-import { loaded } from '../../shared/loaded';
 import { noRails, railAnalysis } from '../rails/rail-analysis';
 import { RailPiece, RailPieceFacts, railPieceText } from '../rails/rail-piece-text';
 import { TrackLooks, trackKeyColours, trackLooks } from '../rails/track-looks';
@@ -106,11 +105,11 @@ const PickedSignalRadius = 1.2;
 
 export function railsInTheScene(view: RailsView): RailsInTheScene {
   const analysis = railAnalysis(view.snapshot, view.shapes);
-  const { answer, designRisks } = analysis;
+  const { designRisks } = analysis;
   const inView = computed(() => railsInArea(view.shapes() ?? noRails, view.area()));
   const looks = computed(() => trackLooks(view.shapes()?.tracks ?? [], analysis.blocks()));
   const designReport = computed(() => {
-    const report = loaded(designRisks);
+    const report = designRisks();
     const area = view.area();
     return (
       report && {
@@ -135,7 +134,7 @@ export function railsInTheScene(view: RailsView): RailsInTheScene {
     if (heights && !view.shown().line(heights)) untracked(() => pickedPiece.set(null));
   });
   const trainReport = computed((): TrainReport | undefined => {
-    const rails = loaded(answer);
+    const rails = analysis.rails();
     return (
       rails && {
         trains: trainsInArea(rails.trains, view.area()),
