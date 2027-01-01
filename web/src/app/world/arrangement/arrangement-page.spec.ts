@@ -1,12 +1,17 @@
+import { HttpErrorResponse } from '@angular/common/http';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 
 import { Api } from '../../api/api';
 import { getMapArt } from '../../api/fn/catalog/get-map-art';
+import { getArrangement } from '../../api/fn/world/get-arrangement';
+import { getArrangements } from '../../api/fn/world/get-arrangements';
+import { getSnapshot } from '../../api/fn/world/get-snapshot';
 import { getWorldMap } from '../../api/fn/world/get-world-map';
 import { previewFactory } from '../../api/fn/world/preview-factory';
 import { requestArrangement } from '../../api/fn/world/request-arrangement';
 import { traceFactories } from '../../api/fn/world/trace-factories';
+import { ArrangementSummary } from '../../api/models/arrangement-summary';
 import { CatalogNames } from '../../shared/catalog-names';
 import { Sidebar } from '../../sidebar/sidebar';
 import { ArrangementPage } from './arrangement-page';
@@ -97,37 +102,72 @@ const rubber = {
   roof: null,
 };
 
+const runOfTheWorld: ArrangementSummary = {
+  id: 'run-1',
+  snapshotId: 'snapshot-1',
+  world: 'Learning',
+  requestedAt: '2026-11-24T09:30:00',
+  computedAt: null,
+  status: 'pending',
+  quality: null,
+  error: null,
+  area: null,
+  exclusions: [],
+  plotWidthMetres: 48,
+  plotDepthMetres: 48,
+  roadXMetres: 32,
+  roadYMetres: 32,
+  ceilingMetres: 64,
+  supplyLines: false,
+  footprints: false,
+  seconds: 60,
+  spotWeight: 1,
+  together: 0,
+  duration: null,
+  costNow: null,
+  cost: null,
+  beltMetres: 0,
+  levelsUsed: 0,
+  unroutedBelts: 0,
+  placements: 0,
+  lastResortCrossings: 0,
+};
+
+const nothingArranged = {
+  belts: [],
+  factories: [],
+  fixed: [],
+  links: [],
+  unrouted: [],
+  ways: [],
+};
+
 const aroundRubber = { x0: '-1000', y0: '-1000', x1: '1000', y1: '1000' };
 
 describe('the optimal arrangement', () => {
-  async function render(area?: typeof aroundRubber) {
-    let api: { invoke: ReturnType<typeof vi.fn> } | undefined;
+  async function render(
+    area?: typeof aroundRubber,
+    answers: ReadonlyMap<unknown, () => unknown> = new Map(),
+  ) {
+    const invoke = vi.fn<(fn: unknown, params?: unknown) => Promise<unknown>>(async (fn) => {
+      const answer = answers.get(fn);
+      if (answer) return answer();
+      if (fn === getMapArt) return mapArtInTwoTiles;
+      if (fn === getWorldMap) return worldWithRubbersMachine;
+      if (fn === traceFactories) return [rubber];
+      if (fn === previewFactory)
+        return { connected: ['m-1', 'belt-1'], supplies: ['m-1', 'belt-1'], logistics: [] };
+      return [];
+    });
+    const api = {
+      invoke,
+      invoke$Response: async (fn: unknown) => ({ status: 200, body: await invoke(fn) }),
+    };
     TestBed.configureTestingModule({
       imports: [ArrangementPage],
       providers: [
         provideRouter([]),
-        {
-          provide: Api,
-          useValue: (api = {
-            invoke: vi.fn((fn: unknown) =>
-              Promise.resolve(
-                fn === getMapArt
-                  ? mapArtInTwoTiles
-                  : fn === getWorldMap
-                    ? worldWithRubbersMachine
-                    : fn === traceFactories
-                      ? [rubber]
-                      : fn === previewFactory
-                        ? {
-                            connected: ['m-1', 'belt-1'],
-                            supplies: ['m-1', 'belt-1'],
-                            logistics: [],
-                          }
-                        : [],
-              ),
-            ),
-          }),
-        },
+        { provide: Api, useValue: api },
         {
           provide: CatalogNames,
           useValue: { icon: () => null, item: (id: string) => id, building: (id: string) => id },
@@ -184,7 +224,7 @@ describe('the optimal arrangement', () => {
       tabs,
       drag,
       select,
-      api: api!,
+      api,
     };
   }
 
@@ -297,6 +337,47 @@ describe('the optimal arrangement', () => {
     expect(element.querySelector('table')).toBeNull();
   });
 
+  it('goes on following a run that is being computed after a request failed, until it is ready', async () => {
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+    try {
+      let status: ArrangementSummary['status'] = 'pending';
+      let connected = true;
+      const whenConnected =
+        <T>(answer: () => T) =>
+        () => {
+          if (!connected) throw new HttpErrorResponse({ status: 503 });
+          return answer();
+        };
+      const summary = () => ({ ...runOfTheWorld, status });
+      const { element, fixture } = await render(
+        undefined,
+        new Map<unknown, () => unknown>([
+          [getSnapshot, () => ({ sessionName: 'Learning' })],
+          [getArrangements, whenConnected(() => [summary()])],
+          [getArrangement, whenConnected(() => ({ ...nothingArranged, summary: summary() }))],
+        ]),
+      );
+      const after = async (milliseconds: number) => {
+        await vi.advanceTimersByTimeAsync(milliseconds);
+        await fixture.whenStable();
+      };
+      const computing = () => element.querySelector('.progress mat-progress-bar') !== null;
+      expect(computing()).toBe(true);
+
+      connected = false;
+      await after(2000);
+      expect(computing()).toBe(true);
+      connected = true;
+      status = 'ready';
+      await after(4000);
+
+      expect(computing()).toBe(false);
+      expect(element.querySelector('app-run-picker')?.textContent).not.toContain('Computing');
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
   it('arranges with the settings of their tab, also while the tab is closed', async () => {
     const { element, tabs, fixture, drag, api } = await render();
     await drag('shiftKey', 10, 200);
@@ -307,7 +388,7 @@ describe('the optimal arrangement', () => {
     await fixture.whenStable();
 
     const call = api.invoke.mock.calls.find(([fn]) => fn === requestArrangement);
-    expect(call?.[1].body.plotWidthMetres).toBe(48);
+    expect(call?.[1]).toMatchObject({ body: { plotWidthMetres: 48 } });
   });
 
   it('has no switches for where the factories stand now or for the belts: belts always show', async () => {

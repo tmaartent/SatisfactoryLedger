@@ -164,7 +164,7 @@
     <mat-progress-bar mode="indeterminate" />
   }
 </div>
-@if (loaded(arrangement)?.unrouted; as unrouted) {
+@if (arrangement.latest()?.unrouted; as unrouted) {
   @if (unrouted.length > 0) {
     <p class="error">
       {{ unrouted.length }} {{ unrouted.length === 1 ? 'link' : 'links' }} couldn't be routed
@@ -182,7 +182,7 @@
     </button>
   }
   <app-run-picker
-    [runs]="loaded(runs) ?? []"
+    [runs]="runs.latest() ?? []"
     [selected]="selected()"
     (picked)="selected.set($event)"
     (deleted)="delete($event)"
@@ -221,7 +221,7 @@
 <div class="layout">
   <div class="map-frame">
     <div #map class="map" [class.drawing]="drawing() || selection.selecting()"></div>
-    @if (shows3d() && loaded(arrangement); as shown) {
+    @if (shows3d() && arrangement.latest(); as shown) {
       <div class="floor-3d">
         <app-belt-floor-3d
           [arrangement]="shown"
