@@ -31,6 +31,22 @@ describe('whenAnalysed', () => {
     await expect(findings).rejects.toBeDefined();
     expect(call).toHaveBeenCalledTimes(1);
   });
+
+  it('stops asking when the page is left before the answer is in', async () => {
+    const leaving = new AbortController();
+    const pending = { status: 202, body: {} };
+    const call = vi.fn(
+      () => new Promise<typeof pending>((answer) => setTimeout(() => answer(pending), 100)),
+    );
+
+    const findings = whenAnalysed(call, leaving.signal);
+    const ended = expect(findings).rejects.toBeDefined();
+    leaving.abort();
+    await vi.advanceTimersByTimeAsync(20_000);
+
+    await ended;
+    expect(call).toHaveBeenCalledTimes(1);
+  });
 });
 
 describe('problemMessage', () => {

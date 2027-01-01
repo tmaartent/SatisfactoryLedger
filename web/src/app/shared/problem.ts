@@ -15,7 +15,8 @@ export function problemMessage(error: unknown): string {
   return error instanceof Error ? error.message : String(error);
 }
 
-export function delay(milliseconds: number, abortSignal: AbortSignal): Promise<void> {
+export async function delay(milliseconds: number, abortSignal: AbortSignal): Promise<void> {
+  abortSignal.throwIfAborted();
   return new Promise((resolve, reject) => {
     const timer = setTimeout(resolve, milliseconds);
     abortSignal.addEventListener('abort', () => {
