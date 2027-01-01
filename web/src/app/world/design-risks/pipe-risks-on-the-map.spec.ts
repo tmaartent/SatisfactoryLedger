@@ -1,3 +1,4 @@
+import { HttpErrorResponse } from '@angular/common/http';
 import { ApplicationRef, resource, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import * as L from 'leaflet';
@@ -169,6 +170,20 @@ describe('the pipe risks on the map (BR-A24)', () => {
     ]);
     await vi.advanceTimersByTimeAsync(0);
     expect(worldMapLoader).toHaveBeenCalledTimes(1);
+
+    await vi.advanceTimersByTimeAsync(2000);
+    await settled();
+
+    expect(onTheMap.choice.shown()).toHaveLength(3);
+    expect(worldMapLoader).toHaveBeenCalledTimes(2);
+  });
+
+  it('loads the world map again too when the first request for the risks failed', async () => {
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+    const { onTheMap, api, settled, worldMapLoader } = placedOnAMap();
+    api.invoke$Response.mockRejectedValueOnce(new HttpErrorResponse({ status: 503 }));
+    await vi.advanceTimersByTimeAsync(0);
+    expect(onTheMap.choice.failed()).toContain('503');
 
     await vi.advanceTimersByTimeAsync(2000);
     await settled();

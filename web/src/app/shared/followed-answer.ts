@@ -68,9 +68,13 @@ export function followedAnswer<P, T>({
         if (isLeft()) return;
         if (!mayPass(error)) return nowIs({ latest: undefined, failed: problemMessage(error) });
         failures++;
-        nowIs({ failed: progress.latest === undefined ? problemMessage(error) : null });
+        nowIs(
+          progress.latest === undefined
+            ? { failed: problemMessage(error), hadToWait: true }
+            : { failed: null },
+        );
       }
-      await waited(waitAfter(failures), abortSignal);
+      await pause(waitAfter(failures), abortSignal);
     }
   }
 
@@ -105,7 +109,7 @@ function mayPass(error: unknown): boolean {
 const waitAfter = (failures: number): number =>
   Math.min(AskAgainMilliseconds * 2 ** Math.max(0, failures - 1), LongestWaitMilliseconds);
 
-function waited(milliseconds: number, abortSignal: AbortSignal): Promise<void> {
+function pause(milliseconds: number, abortSignal: AbortSignal): Promise<void> {
   return new Promise((resolve) => {
     const done = () => {
       clearTimeout(timer);
