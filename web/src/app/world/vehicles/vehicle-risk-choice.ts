@@ -3,7 +3,6 @@ import { computed, Signal } from '@angular/core';
 import { DesignRiskPosition } from '../../api/models/design-risk-position';
 import { VehiclePathDesignRiskResponse } from '../../api/models/vehicle-path-design-risk-response';
 import { VehicleRiskResponse } from '../../api/models/vehicle-risk-response';
-import { loaded } from '../../shared/loaded';
 import { linkTo } from '../area/see-in-3d';
 import { RiskChoice, riskChoice } from '../risks/risk-choice';
 import { fleetOf } from './fleet';
@@ -69,7 +68,7 @@ export function vehicleRiskChoice(view: VehicleRiskChoiceView): VehicleRiskChoic
     },
     underOne: {
       tab: VehiclesTabKey,
-      listed: () => loaded(fleet)?.vehicles.filter(inTheList),
+      listed: () => fleet.latest()?.vehicles.filter(inTheList),
       placeOf: ({ position }: VehicleRiskResponse): VehicleRiskPlace => ({ paths: [], position }),
       linkTo: (vehicleRisk, snapshot, vehicle) => linkTo({ snapshot, vehicleRisk, vehicle }),
     },

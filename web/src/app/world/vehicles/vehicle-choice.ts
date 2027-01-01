@@ -1,13 +1,11 @@
-import { computed, Resource, signal, Signal, WritableSignal } from '@angular/core';
+import { computed, signal, Signal, WritableSignal } from '@angular/core';
 
 import { TrackPosition } from '../../api/models/track-position';
 import { VehicleRiskResponse } from '../../api/models/vehicle-risk-response';
 import { WorldMapResponse } from '../../api/models/world-map-response';
-import { loaded } from '../../shared/loaded';
-import { problemMessage } from '../../shared/problem';
 import { sameContent } from '../../shared/same-content';
 import { SeeIn3dLink } from '../area/see-in-3d';
-import { Fleet, Vehicle } from './fleet';
+import { FollowedFleet, Vehicle } from './fleet';
 import { VehicleDetails, vehicleDetails } from './vehicle-details';
 import {
   atTheirSavedPlaces,
@@ -66,22 +64,19 @@ export interface RiskOfTheChoice {
 
 export function vehicleChoice(
   of: VehicleChoiceOf,
-  answer: Resource<Fleet | undefined>,
+  answer: FollowedFleet,
   risks: RiskOfTheChoice,
 ): VehicleChoice {
   const { area } = of;
   const inTheList = listedIn(area);
-  const listing = computed(() => {
-    const error = answer.error();
-    return vehicleListing(loaded(answer), error ? problemMessage(error) : null, inTheList);
-  });
+  const listing = computed(() => vehicleListing(answer.latest(), answer.failed(), inTheList));
   const { chosen, pickedRisk: picked, riskIn3d: in3d } = risks;
   const asksToShowTheRow = signal(false);
   const chosenOne = computed(() => {
     const id = chosen();
     const shown = listing();
     const listed = shown.state === 'ready' ? shown.vehicles.find((one) => one.id === id) : null;
-    const fleet = loaded(answer);
+    const fleet = answer.latest();
     const vehicle = fleet?.vehicles.find((one) => one.id === id);
     return listed && vehicle && fleet ? { listed, vehicle, fleet } : null;
   });
@@ -137,9 +132,9 @@ export function vehicleChoice(
       const shown = listing();
       if (shown.state !== 'ready') return null;
       const byId = new Map(shown.vehicles.map((vehicle) => [vehicle.id, vehicle]));
-      const over = loaded(answer)?.vehicles.filter(({ legs }) =>
-        legs.some(({ paths }) => paths.includes(path)),
-      );
+      const over = answer
+        .latest()
+        ?.vehicles.filter(({ legs }) => legs.some(({ paths }) => paths.includes(path)));
       return (over ?? []).flatMap(({ id }) => byId.get(id) ?? []);
     },
   };
