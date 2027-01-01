@@ -9,7 +9,7 @@ Card 4 of the architecture review of 2026-12-31. Its two likely bugs, 5 and 6, r
 - **A page that was left asks no more,** also when "not ready yet" comes in after that.
 - **The vehicles stay** in their tab and on the map when a later request fails. Their fuel stops still say they are being worked out, and join once they are.
 - **A page recovers by itself.** When a request fails before there is an answer, the page says why and keeps asking: after 2 seconds, then twice as long each time, up to 30 seconds. Before, it said "0 Unknown Error" until it was loaded again.
-- **A failure that the analysis itself reports stays final,** and so does a page or snapshot that doesn't exist.
+- **A failure that the analysis itself reports stays final,** and so does any other refusal (a snapshot that doesn't exist, for one) and an answer that can't be read. It also takes the place of an earlier good answer.
 - **The arrangement page keeps following a run** that is being computed after a failed request.
 
 Files, in `web/src/app/`:
@@ -17,6 +17,8 @@ Files, in `web/src/app/`:
 - `shared/followed-answer.ts`: new; `whenAnalysed` and `delay` in `shared/problem.ts` are gone.
 - Its callers: the flow analysis (`world/map/map-page.ts`, `world/area/area-page.ts`), a factory's findings (`world/factory-page.ts`), `world/vehicles/fleet.ts`, `world/vehicles/path-design-choice.ts`, `world/drones/drones-on-the-map.ts`, `world/rails/rail-analysis.ts` (rails and rail design), `world/design-risks/stored-design-risks.ts`, and the runs and the selected run in `world/arrangement/arrangement-page.ts`.
 - `web/e2e/answers-that-recover.spec.ts`: the recovery in a browser.
+
+`/code-review` found one more: when the first request for the pipe design risks failed and the next one succeeded, the map wasn't loaded again and stayed without its head lifts. Fixed, with a failing test first.
 
 ## Points worth noticing
 
@@ -29,18 +31,19 @@ No .NET this time. In the primer:
 
 `followedAnswer` owns the concept. In: the params, how to ask, and for some answers whether one is unfinished and what the next takes over from it. Out: the latest good answer, why there is none, whether it had to wait, and a reload. It hides the 202, the waiting times, which failures may pass, and stopping.
 
-By the deletion test, that would come back in eight files. The families lost their own error texts and loops: an answer is ready, failed, or neither yet.
+By the deletion test, that would come back in nine files. The families lost their own error texts and loops: an answer is ready, failed, or neither yet.
 
 Power (#583) keeps its figures while new ones are made by calling an outdated answer unfinished.
 
 ## Shortcuts
 
+- **The arrangement page doesn't say why a run is missing,** only that nothing is being computed; the reason is there in `failed`. It was silent before too, and the rest of that page was left as it is.
 - **Which failures may pass is told from the status and from a `code` in the problem,** in the web app. The deep version is an API that says so itself; that changes the contract.
 - **`world/explain` and the other answers that never wait** (the map, factories, foundations) still use `resource` with their own error texts. They ask once, so they'd only share the message.
 
 ## Technical choices to overrule
 
-- **The arrangement page's runs and its selected run each follow their own answer.** They used to be asked for together, so a run can now read as ready in the list up to 2 seconds before it is drawn. A run that is ready is no longer asked for again while another is computed.
+- **The arrangement page's runs and its selected run each follow their own answer.** They used to be asked for together, so the list and the drawing can now be up to 2 seconds apart, and longer after failed requests. A run that is ready is no longer asked for again while another is computed.
 - **"Had to wait" is part of the interface,** for the pipe design risks only: the map loads again to gain the head lifts.
 - **No new message while old figures stay** after a failed request, as the owner decided.
 
