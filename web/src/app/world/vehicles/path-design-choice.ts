@@ -1,11 +1,10 @@
-import { computed, inject, resource, Signal } from '@angular/core';
+import { computed, inject, Signal } from '@angular/core';
 
 import { Api } from '../../api/api';
 import { getVehiclePathDesignRisks } from '../../api/fn/world/get-vehicle-path-design-risks';
 import { VehiclePathDesignRiskResponse } from '../../api/models/vehicle-path-design-risk-response';
 import { VehiclePathDesignRisksResponse } from '../../api/models/vehicle-path-design-risks-response';
-import { loaded } from '../../shared/loaded';
-import { problemMessage, whenAnalysed } from '../../shared/problem';
+import { followedAnswer } from '../../shared/followed-answer';
 import { DesignRiskDetails, designRiskDetails } from '../risks/design-listing';
 import { DesignRiskChoice, RiskChoice } from '../risks/risk-choice';
 import { pathDesign } from './path-design';
@@ -31,20 +30,16 @@ export function pathDesignRisks(
   listed: (risk: VehiclePathDesignRiskResponse) => boolean,
 ): PathDesignRisks {
   const api = inject(Api);
-  const answer = resource({
+  const answer = followedAnswer({
     params: snapshot,
-    loader: ({ params, abortSignal }) =>
-      whenAnalysed(() => api.invoke$Response(getVehiclePathDesignRisks, params), abortSignal),
+    ask: (params) => api.invoke$Response(getVehiclePathDesignRisks, params),
   });
   return {
     report: computed(() => {
-      const whole = loaded(answer);
+      const whole = answer.latest();
       return whole && { ...whole, risks: whole.risks.filter(listed) };
     }),
-    failed: computed(() => {
-      const error = answer.error();
-      return error ? problemMessage(error) : null;
-    }),
+    failed: answer.failed,
   };
 }
 

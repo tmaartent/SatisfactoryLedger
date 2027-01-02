@@ -1758,11 +1758,11 @@ describe('vehiclesOnTheMap: while the flow analysis is still being worked out', 
     vehicles: [cutOff('cut off', [fuelStop, unreachable, incompatible])],
   };
 
-  const waiting = async (...answers: (Fleet | Error)[]) => {
+  const waiting = async (...answers: (Fleet | HttpErrorResponse)[]) => {
     const ask = vi.fn(async () => {
-      const answer = structuredClone(answers.length > 1 ? answers.shift()! : answers[0]);
-      if (answer instanceof Error) throw answer;
-      return answer;
+      const answer = answers.length > 1 ? answers.shift()! : answers[0];
+      if (answer instanceof HttpErrorResponse) throw answer;
+      return structuredClone(answer);
     });
     const highlighted = vi.fn<MapView['highlight']>();
     const { onTheMap, openTab } = onAMap(aRoad, itsStations, ask, highlighted);
@@ -1834,15 +1834,21 @@ describe('vehiclesOnTheMap: while the flow analysis is still being worked out', 
     expect(choice.details()?.risks).toHaveLength(1);
   });
 
-  it('says why when asking again fails, and asks no more', async () => {
-    const { choice, ask, after } = await waiting(pending, new Error('The API is gone'));
-
-    await after(60_000);
-
-    expect(choice.listing()).toEqual(
-      expect.objectContaining({ state: 'failed', reason: 'The API is gone' }),
+  it('keeps the vehicles when asking again fails, and shows the fuel stops once they come', async () => {
+    const { choice, after } = await waiting(
+      pending,
+      new HttpErrorResponse({ status: 503 }),
+      analysed,
     );
-    expect(ask).toHaveBeenCalledTimes(2);
+    const shown = choice.listing();
+    expect(shown.state).toBe('ready');
+
+    await after(2000);
+    expect(choice.listing()).toEqual(shown);
+
+    await after(2000);
+    choice.chosen.set('id of cut off');
+    expect(choice.details()?.risks.map(({ risk }) => risk.kind)).toContain('fuelStopCantKeepUp');
   });
 
   it('asks no more when the page is left', async () => {

@@ -21,7 +21,7 @@
       <mat-icon>save</mat-icon> Save
     </button>
   } @else {
-    <h1>{{ loaded(analysis)?.name ?? 'Factory' }}</h1>
+    <h1>{{ analysis.latest()?.name ?? 'Factory' }}</h1>
     <span class="spacer"></span>
     <button mat-stroked-button type="button" (click)="draft.edit(factoryId())">
       <mat-icon>edit</mat-icon> Edit
@@ -35,7 +35,7 @@
   <p class="error">{{ message }}</p>
 }
 
-@if (loaded(analysis); as factory) {
+@if (analysis.latest(); as factory) {
   <app-findings-summary
     [findings]="factory"
     [designRisks]="view()?.designRiskCount() ?? null"
@@ -281,8 +281,8 @@
       </table>
     </div>
   }
-} @else if (analysis.error(); as error) {
-  <p>The factory's findings couldn't be loaded: {{ problem(error) }}</p>
+} @else if (analysis.failed(); as reason) {
+  <p>The factory's findings couldn't be loaded: {{ reason }}</p>
 } @else {
   <mat-progress-bar mode="indeterminate" />
 }

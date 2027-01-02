@@ -1,12 +1,11 @@
-import { computed, inject, resource, ResourceRef, Signal } from '@angular/core';
+import { computed, inject, Signal } from '@angular/core';
 
 import { Api } from '../../api/api';
 import { getRailDesignRisks } from '../../api/fn/world/get-rail-design-risks';
 import { getRails } from '../../api/fn/world/get-rails';
 import { MapRails } from '../../api/models/map-rails';
 import { RailDesignRisksResponse } from '../../api/models/rail-design-risks-response';
-import { loaded } from '../../shared/loaded';
-import { problemMessage, whenAnalysed } from '../../shared/problem';
+import { followedAnswer } from '../../shared/followed-answer';
 import { listedRisks } from '../risks/design-listing';
 import { kindOf } from '../risks/risk-kind';
 import { Rails, railsOf } from './rails';
@@ -15,8 +14,8 @@ import { Blocks } from './track-looks';
 export const noRails: MapRails = { tracks: [], signals: [], stations: [], bufferStops: [] };
 
 export interface RailAnalysis {
-  readonly answer: ResourceRef<Rails | undefined>;
-  readonly designRisks: ResourceRef<RailDesignRisksResponse | undefined>;
+  readonly rails: Signal<Rails | undefined>;
+  readonly designRisks: Signal<RailDesignRisksResponse | undefined>;
   readonly holdsRails: Signal<boolean>;
   readonly railsNotRead: Signal<boolean>;
   readonly offersTabs: Signal<boolean>;
@@ -31,43 +30,40 @@ export function railAnalysis(
   shapes: () => MapRails | undefined,
 ): RailAnalysis {
   const api = inject(Api);
-  const answer = resource({
+  const answer = followedAnswer({
     params: snapshot,
-    loader: async ({ params, abortSignal }) =>
-      railsOf(await whenAnalysed(() => api.invoke$Response(getRails, params), abortSignal)),
+    ask: (params) => api.invoke$Response(getRails, params),
   });
-  const designRisks = resource({
+  const designRisks = followedAnswer({
     params: snapshot,
-    loader: ({ params, abortSignal }) =>
-      whenAnalysed(() => api.invoke$Response(getRailDesignRisks, params), abortSignal),
+    ask: (params) => api.invoke$Response(getRailDesignRisks, params),
   });
-  const failed = (ref: ResourceRef<unknown>) =>
-    computed(() => {
-      const error = ref.error();
-      return error ? problemMessage(error) : null;
-    });
+  const rails = computed(() => {
+    const latest = answer.latest();
+    return latest && railsOf(latest);
+  });
   const holdsRails = computed(() => {
     const { tracks, stations } = shapes() ?? noRails;
     return tracks.length > 0 || stations.length > 0;
   });
-  const railsNotRead = computed(() => loaded(answer)?.holdsRails === false);
+  const railsNotRead = computed(() => answer.latest()?.holdsRails === false);
   return {
-    answer,
-    designRisks,
+    rails,
+    designRisks: designRisks.latest,
     holdsRails,
     railsNotRead,
     offersTabs: computed(() => holdsRails() || railsNotRead()),
     blocks: computed((): Blocks => {
-      const error = answer.error();
-      if (error) return { state: 'failed', reason: problemMessage(error) };
-      const rails = loaded(answer);
-      return rails ? { state: 'ready', tracks: rails.tracks } : { state: 'pending' };
+      const reason = answer.failed();
+      if (reason !== null) return { state: 'failed', reason };
+      const read = rails();
+      return read ? { state: 'ready', tracks: read.tracks } : { state: 'pending' };
     }),
-    trainsFailed: failed(answer),
-    designRisksFailed: failed(designRisks),
+    trainsFailed: answer.failed,
+    designRisksFailed: designRisks.failed,
     signalErrors: (showUnused) =>
       computed(() => {
-        const report = loaded(designRisks);
+        const report = designRisks.latest();
         const errors = new Map<string, string[]>();
         if (!report) return errors;
         for (const risk of listedRisks(report, showUnused())) {

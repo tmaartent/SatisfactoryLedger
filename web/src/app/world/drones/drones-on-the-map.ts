@@ -1,10 +1,9 @@
-import { computed, inject, resource, Signal, signal, WritableSignal } from '@angular/core';
+import { computed, inject, Signal, signal, WritableSignal } from '@angular/core';
 import * as L from 'leaflet';
 
 import { Api } from '../../api/api';
 import { getDrones } from '../../api/fn/world/get-drones';
-import { loaded } from '../../shared/loaded';
-import { problemMessage, whenAnalysed } from '../../shared/problem';
+import { followedAnswer } from '../../shared/followed-answer';
 import { fadePanes } from '../map/fading';
 import { layerOnTheMap } from '../map/layer-on-the-map';
 import { Strength } from '../map/layers-by-tab';
@@ -39,15 +38,11 @@ export function dronesOnTheMap(
   droneClicked: () => void,
 ): DronesOnTheMap {
   const api = inject(Api);
-  const answer = resource({
+  const answer = followedAnswer({
     params: snapshot,
-    loader: ({ params, abortSignal }) =>
-      whenAnalysed(() => api.invoke$Response(getDrones, params), abortSignal),
+    ask: (params) => api.invoke$Response(getDrones, params),
   });
-  const listing = computed(() => {
-    const error = answer.error();
-    return droneListing(loaded(answer), error ? problemMessage(error) : null);
-  });
+  const listing = computed(() => droneListing(answer.latest(), answer.failed()));
   const ready = computed(() => {
     const listed = listing();
     return listed.state === 'ready' ? listed : undefined;

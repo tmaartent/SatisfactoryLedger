@@ -1,9 +1,8 @@
-import { computed, ResourceRef, Signal, untracked, WritableSignal } from '@angular/core';
+import { computed, Signal, untracked, WritableSignal } from '@angular/core';
 import * as L from 'leaflet';
 
 import { MapRails } from '../../api/models/map-rails';
 import { RailDesignRisksResponse } from '../../api/models/rail-design-risks-response';
-import { loaded } from '../../shared/loaded';
 import { fadePanes } from '../map/fading';
 import { layerOnTheMap } from '../map/layer-on-the-map';
 import { Strength } from '../map/layers-by-tab';
@@ -12,14 +11,12 @@ import { layerToggle } from '../risks/layer-toggle';
 import { railAnalysis } from './rail-analysis';
 import { RailLayer, RailPanes } from './rail-layer';
 import { RailRiskChoice, railRiskChoice } from './rail-risk-choice';
-import { Rails } from './rails';
 import { trackLooks } from './track-looks';
 import { TrainReport } from './train-risk-details';
 
 const CarsApartZoom = 3;
 
 export interface RailsOnTheMap {
-  readonly answer: ResourceRef<Rails | undefined>;
   readonly designReport: Signal<RailDesignRisksResponse | undefined>;
   readonly designRisksFailed: Signal<string | null>;
   readonly trainReport: Signal<TrainReport | undefined>;
@@ -43,17 +40,16 @@ export function railsOnTheMap(
 ): RailsOnTheMap {
   const drawing = new RailLayer();
   const analysis = railAnalysis(params, shapes);
-  const { answer, holdsRails } = analysis;
-  const designReport = computed(() => loaded(analysis.designRisks));
+  const { rails, holdsRails, designRisks: designReport } = analysis;
   const looks = computed(() => trackLooks(shapes()?.tracks ?? [], analysis.blocks()));
   const trainReport = computed((): TrainReport | undefined => {
-    const rails = loaded(answer);
+    const read = rails();
     return (
-      rails && {
-        trains: rails.trains,
-        riskKinds: rails.trainRiskKinds,
-        notChecked: rails.trainRisksNotCheckedBecause,
-        allTrains: rails.trains,
+      read && {
+        trains: read.trains,
+        riskKinds: read.trainRiskKinds,
+        notChecked: read.trainRisksNotCheckedBecause,
+        allTrains: read.trains,
       }
     );
   });
@@ -68,14 +64,7 @@ export function railsOnTheMap(
   const signalErrors = analysis.signalErrors(choice.showUnusedDesignRisks);
 
   const draw = () =>
-    drawing.draw(
-      shapes(),
-      loaded(answer),
-      looks(),
-      isDrawn(),
-      choice.chosenRoute(),
-      signalErrors(),
-    );
+    drawing.draw(shapes(), rails(), looks(), isDrawn(), choice.chosenRoute(), signalErrors());
   const routeOfTheChosenTrain = (): ViewAsked | null => {
     choice.chosen();
     const bounds = drawing.routeBounds(
@@ -101,7 +90,6 @@ export function railsOnTheMap(
   });
 
   return {
-    answer,
     designReport,
     designRisksFailed: analysis.designRisksFailed,
     trainReport,

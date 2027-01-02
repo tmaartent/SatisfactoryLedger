@@ -38,6 +38,7 @@ import { traceFactories } from '../../api/fn/world/trace-factories';
 import { ArrangementSummary } from '../../api/models/arrangement-summary';
 import { WorldPoint } from '../../api/models/world-point';
 import { WorldRectangle } from '../../api/models/world-rectangle';
+import { followedAnswer } from '../../shared/followed-answer';
 import { problemMessage } from '../../shared/problem';
 import { factoryColour, machineOwners } from '../area/factory-outlines';
 import { ArrangementDeletion } from './arrangement-deletion';
@@ -188,7 +189,7 @@ export class ArrangementPage {
 
   protected readonly view = signal<'map' | '3d'>('map');
 
-  protected readonly hasBelts = computed(() => (loaded(this.arrangement)?.belts.length ?? 0) > 0);
+  protected readonly hasBelts = computed(() => (this.arrangement.latest()?.belts.length ?? 0) > 0);
 
   protected readonly shows3d = computed(() => this.view() === '3d' && this.hasBelts());
 
@@ -197,7 +198,7 @@ export class ArrangementPage {
     if (view === '3d') this.sidebar.showBeside3d('levels');
   }
 
-  protected readonly allLevels = computed(() => beltLevels(loaded(this.arrangement)?.belts ?? []));
+  protected readonly allLevels = computed(() => beltLevels(this.arrangement.latest()?.belts ?? []));
 
   protected readonly ticked = linkedSignal(() => this.allLevels());
 
@@ -232,37 +233,41 @@ export class ArrangementPage {
     params: () => ({ id: this.id() }),
     loader: ({ params }) => this.api.invoke(traceFactories, params),
   });
-  protected readonly runs = resource({
+  protected readonly runs = followedAnswer({
     params: () => {
       const world = loaded(this.snapshot)?.sessionName;
       return world ? { world } : undefined;
     },
-    loader: ({ params }) => this.api.invoke(getArrangements, params),
+    ask: (params) => this.api.invoke$Response(getArrangements, params),
+    isUnfinished: (runs) => runs.some(({ status }) => status === 'pending'),
   });
 
   protected readonly selected = linkedSignal(
-    () => this.run() ?? (this.dragged() ? null : (loaded(this.runs)?.[0]?.id ?? null)),
+    () => this.run() ?? (this.dragged() ? null : (this.runs.latest()?.[0]?.id ?? null)),
   );
   private readonly selectedRun = computed(
-    () => loaded(this.runs)?.find((run) => run.id === this.selected()) ?? null,
+    () => this.runs.latest()?.find((run) => run.id === this.selected()) ?? null,
     { equal: (a, b) => a?.id === b?.id },
   );
   protected readonly canSelect = computed(() => this.selected() === null);
-  protected readonly arrangement = resource({
+  protected readonly arrangement = followedAnswer({
     params: () => {
       const id = this.selected();
       return id ? { id } : undefined;
     },
-    loader: ({ params }) => this.api.invoke(getArrangement, params),
+    ask: (params) => this.api.invoke$Response(getArrangement, params),
+    isUnfinished: ({ summary }) => summary.status === 'pending',
   });
 
-  protected readonly busy = computed(
-    () => this.arrangement.isLoading() || loaded(this.arrangement)?.summary.status === 'pending',
-  );
+  protected readonly busy = computed(() => {
+    const shown = this.arrangement.latest();
+    if (shown) return shown.summary.status === 'pending';
+    return this.selected() !== null && this.arrangement.failed() === null;
+  });
 
   protected readonly machines = resource({
     params: () => {
-      const summary = loaded(this.arrangement)?.summary;
+      const summary = this.arrangement.latest()?.summary;
       return summary?.status === 'ready' ? { id: summary.id } : undefined;
     },
     loader: ({ params }) => this.api.invoke(getArrangementMachines, params),
@@ -270,7 +275,7 @@ export class ArrangementPage {
 
   private readonly connectedParts = resource({
     params: () => {
-      const running = (loaded(this.arrangement)?.factories.length ?? 0) > 0;
+      const running = (this.arrangement.latest()?.factories.length ?? 0) > 0;
       const picked = [...this.focused()];
       if (running || picked.length === 0) return undefined;
       const traces = loaded(this.factories) ?? [];
@@ -336,7 +341,7 @@ export class ArrangementPage {
   }
 
   protected readonly areaFactories = computed<AreaFactory[]>(() => {
-    const arrangement = loaded(this.arrangement);
+    const arrangement = this.arrangement.latest();
     if (arrangement && this.selected()) return arrangedFactories(arrangement.factories);
     const world = loaded(this.world);
     const owners = machineOwners(loaded(this.factories) ?? []);
@@ -423,16 +428,6 @@ export class ArrangementPage {
 
     effect(() => {
       if (!this.canSelect() && untracked(() => this.selection.selecting())) this.selection.toggle();
-    });
-
-    effect((onCleanup) => {
-      const pending = (loaded(this.runs) ?? []).some((run) => run.status === 'pending');
-      if (!pending) return;
-      const timer = setTimeout(() => {
-        this.runs.reload();
-        this.arrangement.reload();
-      }, 2000);
-      onCleanup(() => clearTimeout(timer));
     });
   }
 
@@ -534,7 +529,7 @@ export class ArrangementPage {
   private drawWorld(): void {
     const world = loaded(this.world);
     const traces = loaded(this.factories) ?? [];
-    const running = (loaded(this.arrangement)?.factories.length ?? 0) > 0;
+    const running = (this.arrangement.latest()?.factories.length ?? 0) > 0;
     if (!this.map || !world) return;
     this.worldLayer.clearLayers();
     if (running) return;
@@ -640,7 +635,7 @@ export class ArrangementPage {
   private readonly highlighted = computed<ReadonlySet<string>>(() => {
     const focused = this.focused();
     if (focused.size === 0) return focused;
-    const arrangement = loaded(this.arrangement);
+    const arrangement = this.arrangement.latest();
     if (arrangement && this.selected())
       return relatedFactories(focused, arrangement.links) ?? focused;
     const owners = machineOwners(loaded(this.factories) ?? []);
@@ -715,7 +710,7 @@ export class ArrangementPage {
   }
 
   private drawRun(): void {
-    const arrangement = loaded(this.arrangement);
+    const arrangement = this.arrangement.latest();
     const focused = this.focused();
     const colourOf = this.colourOf();
     const ownerOf = this.ownerOf();

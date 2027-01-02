@@ -1,13 +1,11 @@
-import { inject, Resource, resource, ResourceStreamItem, signal } from '@angular/core';
+import { computed, inject } from '@angular/core';
 
 import { Api } from '../../api/api';
 import { getVehicles } from '../../api/fn/world/get-vehicles';
 import { VehicleRiskResponse } from '../../api/models/vehicle-risk-response';
 import { VehicleResponse } from '../../api/models/vehicle-response';
 import { VehiclesResponse } from '../../api/models/vehicles-response';
-import { delay, whenAnalysed } from '../../shared/problem';
-
-const AskAgainMilliseconds = 2000;
+import { FollowedAnswer, followedAnswer } from '../../shared/followed-answer';
 
 export interface Vehicle extends Omit<VehicleResponse, 'riskIndexes'> {
   risks: VehicleRiskResponse[];
@@ -17,28 +15,23 @@ export interface Fleet extends Omit<VehiclesResponse, 'vehicles' | 'vehicleRisks
   vehicles: Vehicle[];
 }
 
-export function fleetOf(snapshot: () => { id: string } | undefined): Resource<Fleet | undefined> {
+export type FollowedFleet = Pick<FollowedAnswer<Fleet>, 'latest' | 'failed'>;
+
+export function fleetOf(snapshot: () => { id: string } | undefined): FollowedFleet {
   const api = inject(Api);
-  return resource({
+  const answer = followedAnswer({
     params: snapshot,
-    stream: async ({ params, abortSignal }) => {
-      const ask = () => whenAnalysed(() => api.invoke$Response(getVehicles, params), abortSignal);
-      let latest = await ask();
-      const answer = signal<ResourceStreamItem<Fleet>>({ value: fleetFrom(latest) });
-      const askUntilTheFlowIsAnalysed = async () => {
-        while (latest.flowAnalysisPending) {
-          await delay(AskAgainMilliseconds, abortSignal);
-          latest = keepingTheRisksOf(latest, await ask());
-          if (!abortSignal.aborted) answer.set({ value: fleetFrom(latest) });
-        }
-      };
-      askUntilTheFlowIsAnalysed().catch((error: unknown) => {
-        if (!abortSignal.aborted)
-          answer.set({ error: error instanceof Error ? error : new Error(String(error)) });
-      });
-      return answer;
-    },
+    ask: (params) => api.invoke$Response(getVehicles, params),
+    isUnfinished: ({ flowAnalysisPending }) => flowAnalysisPending,
+    carryOver: keepingTheRisksOf,
   });
+  return {
+    latest: computed(() => {
+      const latest = answer.latest();
+      return latest && fleetFrom(latest);
+    }),
+    failed: answer.failed,
+  };
 }
 
 function fleetFrom({ vehicles, vehicleRisks, ...fleet }: VehiclesResponse): Fleet {

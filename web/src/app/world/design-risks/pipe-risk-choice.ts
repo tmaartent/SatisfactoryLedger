@@ -3,8 +3,6 @@ import { computed, ResourceRef, Signal } from '@angular/core';
 import { DesignRiskResponse } from '../../api/models/design-risk-response';
 import { DesignRiskOrder } from '../../api/models/design-risk-order';
 import { WorldMapResponse } from '../../api/models/world-map-response';
-import { loaded } from '../../shared/loaded';
-import { problemMessage } from '../../shared/problem';
 import { linkTo } from '../area/see-in-3d';
 import { DesignReport, DesignRiskFamily, designRiskDetails } from '../risks/design-listing';
 import { ShownRisk } from '../risks/risk-details';
@@ -53,7 +51,7 @@ export function pipeRiskChoice({
   const family = pipeDesign(buildingName);
   const answer = storedDesignRisks(snapshot, world);
   const report = computed(() => {
-    const whole = loaded(answer);
+    const whole = answer.latest();
     return (
       whole && {
         kinds: whole.kinds,
@@ -77,10 +75,7 @@ export function pipeRiskChoice({
     drawn,
     family,
     report,
-    failed: computed(() => {
-      const error = answer.error();
-      return error ? problemMessage(error) : null;
-    }),
+    failed: answer.failed,
     details: computed(() => {
       const [risk, within] = [choice.picked(), report()];
       if (!risk || !within) return null;
