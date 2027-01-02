@@ -265,26 +265,6 @@ public sealed class WorldRailsApiTests(LedgerApiFactory api) : IAsyncLifetime
         await using WebApplicationFactory<Program> restarted = api.WithWebHostBuilder(_ => { });
         restarted.CreateClient();
 
-        await WaitUntilCurrentAsync(outdated, failed);
-    }
-
-    private async Task WaitUntilCurrentAsync(params Guid[] snapshots)
-    {
-        DateTime giveUp = DateTime.UtcNow.AddMinutes(1);
-        while (DateTime.UtcNow < giveUp)
-        {
-            await using AsyncServiceScope scope = api.Services.CreateAsyncScope();
-            var db = scope.ServiceProvider.GetRequiredService<WorldDbContext>();
-            List<StoredResult> rails = await db.Results.AsNoTracking()
-                .Where(result => snapshots.Contains(result.SnapshotId) && result.Kind == ResultKind.Rails).ToListAsync(TestContext.Current.CancellationToken);
-            if (rails.Count == snapshots.Length && rails.All(result => result.IsCurrent))
-            {
-                return;
-            }
-
-            await Task.Delay(100, TestContext.Current.CancellationToken);
-        }
-
-        throw new TimeoutException("The rails weren't worked out again within a minute");
+        await api.WaitUntilCurrentAsync(ResultKind.Rails, outdated, failed);
     }
 }

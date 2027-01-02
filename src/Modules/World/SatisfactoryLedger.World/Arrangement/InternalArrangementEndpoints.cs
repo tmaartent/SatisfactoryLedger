@@ -40,7 +40,7 @@ internal static class InternalArrangementEndpoints
             return TypedResults.NotFound();
         }
 
-        if (await db.ReadyContentAsync(run.SnapshotId, ResultKind.Analysis, cancellationToken) is not { } content)
+        if (await db.CurrentContentAsync(run.SnapshotId, ResultKind.Analysis, cancellationToken) is not { } content)
         {
             return TypedResults.Conflict();
         }

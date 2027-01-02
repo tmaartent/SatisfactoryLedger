@@ -52,3 +52,6 @@ The drones follow the rails and the vehicles:
 
 ## Amendment (2026-12-31, #568): a sixth kind, power
 [ADR-0040](0040-power-as-a-sixth-stored-result-that-follows-the-factories.md) adds the kind `power`. It is the first that also depends on the factories: it is outdated when they change too, is then worked out again when it's asked for, and answers with its previous figures until that is done. The pipe and drone documents say whether a pump or port has power by its grid, not only by its wire.
+
+## Amendment (2027-01-02): one question for whether a result still holds
+Every reader asks the stored results whether a result **holds**: it is worked out, ready or failed, by the kind's current version. The arrangement was the one reader that took a ready result of any version; it no longer does (ADR-0027). A failure stored without a version, from before versions were kept with failures, no longer counts as a failure to show: it is worked out again. The second reason to be outdated, for `power` (ADR-0040), joins this question in #580.

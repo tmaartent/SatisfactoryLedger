@@ -20,6 +20,5 @@ internal sealed class StoredResultConfiguration : IEntityTypeConfiguration<Store
         result.Property(r => r.Duration);
         result.Property(r => r.Error);
         result.Property(r => r.Content).HasColumnType("jsonb");
-        result.Ignore(r => r.IsCurrent);
     }
 }
