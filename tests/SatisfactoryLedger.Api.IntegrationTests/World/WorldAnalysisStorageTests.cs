@@ -92,7 +92,7 @@ public sealed class WorldAnalysisStorageTests(LedgerApiFactory api) : IAsyncLife
 
         HttpResponseMessage first = await _client.GetAsync($"/api/v1/world/snapshots/{outdated}/analysis", TestContext.Current.CancellationToken);
         await _client.GetAsync($"/api/v1/world/snapshots/{outdated}/analysis", TestContext.Current.CancellationToken);
-        await WaitUntilCurrentAsync(outdated);
+        await api.WaitUntilCurrentAsync(ResultKind.Analysis, outdated);
 
         Assert.Equal(HttpStatusCode.Accepted, first.StatusCode);
         Assert.Equal(1, api.TimesAsked($"/internal/world/snapshots/{outdated}/flow-network"));
@@ -123,28 +123,8 @@ public sealed class WorldAnalysisStorageTests(LedgerApiFactory api) : IAsyncLife
         await using WebApplicationFactory<Program> restarted = api.WithWebHostBuilder(_ => { });
         HttpClient client = restarted.CreateClient();
 
-        await WaitUntilCurrentAsync(outdated, failed);
+        await api.WaitUntilCurrentAsync(ResultKind.Analysis, outdated, failed);
         HttpResponseMessage stillRunning = await client.GetAsync("/api/v1/world/snapshots", TestContext.Current.CancellationToken);
         Assert.Equal(HttpStatusCode.OK, stillRunning.StatusCode);
-    }
-
-    private async Task WaitUntilCurrentAsync(params Guid[] snapshots)
-    {
-        DateTime giveUp = DateTime.UtcNow.AddMinutes(1);
-        while (DateTime.UtcNow < giveUp)
-        {
-            await using AsyncServiceScope scope = api.Services.CreateAsyncScope();
-            var db = scope.ServiceProvider.GetRequiredService<WorldDbContext>();
-            List<StoredResult> analyses = await db.Results.AsNoTracking()
-                .Where(result => result.Kind == ResultKind.Analysis && snapshots.Contains(result.SnapshotId)).ToListAsync(TestContext.Current.CancellationToken);
-            if (analyses.Count == snapshots.Length && analyses.All(analysis => analysis.IsCurrent))
-            {
-                return;
-            }
-
-            await Task.Delay(100, TestContext.Current.CancellationToken);
-        }
-
-        throw new TimeoutException("The snapshots weren't analysed again within a minute");
     }
 }

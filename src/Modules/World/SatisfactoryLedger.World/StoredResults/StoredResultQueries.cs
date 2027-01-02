@@ -19,21 +19,20 @@ internal static class StoredResultQueries
             return StoredOfSnapshot.NoSnapshot;
         }
 
-        StoredResult? stored = await db.Results
-            .SingleOrDefaultAsync(result => result.SnapshotId == snapshotId && result.Kind == kind, cancellationToken);
-        if (stored is { IsCurrent: true, Content: { } content })
+        IQueryable<StoredResult> holding = db.ThatHold(kind);
+        var found = await db.Results
+            .Where(result => result.SnapshotId == snapshotId && result.Kind == kind)
+            .Select(result => new { Stored = result, Holds = holding.Any(held => held.SnapshotId == result.SnapshotId) })
+            .SingleOrDefaultAsync(cancellationToken);
+        switch (found)
         {
-            return StoredOfSnapshot.Ready(content);
-        }
-
-        if (stored is { Status: AnalysisStatus.Failed, Error: { } error } && (stored.Version == 0 || stored.Version == kind.CurrentVersion()))
-        {
-            return StoredOfSnapshot.Failed(error);
-        }
-
-        if (stored is null || (stored.Status != AnalysisStatus.Pending && stored.Version != kind.CurrentVersion()))
-        {
-            await WorkOutAgainAsync(outbox, snapshotId, kind, stored, cancellationToken);
+            case { Holds: true, Stored: { Status: AnalysisStatus.Ready, Content: { } content } }:
+                return StoredOfSnapshot.Ready(content);
+            case { Holds: true, Stored: { Status: AnalysisStatus.Failed, Error: { } error } }:
+                return StoredOfSnapshot.Failed(error);
+            case null or { Holds: false, Stored.Status: not AnalysisStatus.Pending }:
+                await WorkOutAgainAsync(outbox, snapshotId, kind, found?.Stored, cancellationToken);
+                break;
         }
 
         return StoredOfSnapshot.Pending;
@@ -63,29 +62,26 @@ internal static class StoredResultQueries
     }
 
     public static Task<bool> IsCurrentAsync(this WorldDbContext db, Guid snapshotId, ResultKind kind, CancellationToken cancellationToken) =>
-        db.Results.Where(StoredResult.CurrentOf(kind)).AnyAsync(result => result.SnapshotId == snapshotId, cancellationToken);
+        db.Current(kind).AnyAsync(result => result.SnapshotId == snapshotId, cancellationToken);
 
     public static Task<string?> CurrentContentAsync(this WorldDbContext db, Guid snapshotId, ResultKind kind, CancellationToken cancellationToken) =>
-        db.Results.AsNoTracking().Where(StoredResult.CurrentOf(kind))
+        db.Current(kind).AsNoTracking()
             .Where(result => result.SnapshotId == snapshotId)
             .Select(result => result.Content)
             .SingleOrDefaultAsync(cancellationToken);
 
-    public static Task<string?> ReadyContentAsync(this WorldDbContext db, Guid snapshotId, ResultKind kind, CancellationToken cancellationToken) =>
-        db.Results.AsNoTracking()
-            .Where(result => result.SnapshotId == snapshotId && result.Kind == kind && result.Status == AnalysisStatus.Ready)
-            .Select(result => result.Content)
-            .SingleOrDefaultAsync(cancellationToken);
-
-    public static IQueryable<StoredResult> AtCurrentVersion(this WorldDbContext db, ResultKind kind)
+    public static IQueryable<StoredResult> ThatHold(this WorldDbContext db, ResultKind kind)
     {
         int version = kind.CurrentVersion();
-        return db.Results.Where(result => result.Kind == kind && result.Version == version);
+        return db.Results.Where(result => result.Kind == kind && result.Version == version && result.Status != AnalysisStatus.Pending);
     }
 
     public static IQueryable<StoredSnapshot> WithoutCurrent(this WorldDbContext db, ResultKind kind)
     {
-        IQueryable<StoredResult> current = db.Results.Where(StoredResult.CurrentOf(kind));
+        IQueryable<StoredResult> current = db.Current(kind);
         return db.Snapshots.Where(snapshot => !current.Any(result => result.SnapshotId == snapshot.Id));
     }
+
+    private static IQueryable<StoredResult> Current(this WorldDbContext db, ResultKind kind) =>
+        db.ThatHold(kind).Where(result => result.Status == AnalysisStatus.Ready);
 }

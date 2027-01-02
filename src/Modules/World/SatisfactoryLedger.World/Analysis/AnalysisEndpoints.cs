@@ -17,6 +17,7 @@ namespace SatisfactoryLedger.World.Analysis;
 internal static class AnalysisEndpoints
 {
     public const string AnalysisFailedCode = "World.AnalysisFailed";
+    public const string AnalysisFailedTitle = "The analysis of this snapshot failed";
 
     public static RouteGroupBuilder MapAnalysisEndpoints(this RouteGroupBuilder world)
     {
@@ -70,5 +71,5 @@ internal static class AnalysisEndpoints
 
     internal static StoredAnswer<T> OfTheFlow<T>(Func<AnalysisDocument, T?> from)
         where T : class =>
-        new(ResultKind.Analysis, "analysis", "The analysis of this snapshot failed", AnalysisFailedCode, content => from(AnalysisDocument.FromJson(content)));
+        new(ResultKind.Analysis, "analysis", AnalysisFailedTitle, AnalysisFailedCode, content => from(AnalysisDocument.FromJson(content)));
 }

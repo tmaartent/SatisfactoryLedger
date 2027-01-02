@@ -4,9 +4,12 @@ using System.Text;
 using Microsoft.Extensions.DependencyInjection;
 
 using SatisfactoryLedger.Api.IntegrationTests.Catalog;
+using SatisfactoryLedger.World.Analysis;
 using SatisfactoryLedger.World.Arrangement;
+using SatisfactoryLedger.World.Contracts.Analysis;
 using SatisfactoryLedger.World.Contracts.Arrangement;
 using SatisfactoryLedger.World.Persistence;
+using SatisfactoryLedger.World.StoredResults;
 
 namespace SatisfactoryLedger.Api.IntegrationTests.World;
 
@@ -24,7 +27,7 @@ public sealed class ArrangementRequeueTests(LedgerApiFactory api) : IAsyncLifeti
 
     public ValueTask DisposeAsync() => ValueTask.CompletedTask;
 
-    private async Task<Guid> SeedRunAsync(ArrangementRunStatus status, int computes = 0)
+    private async Task<Guid> SeedRunAsync(ArrangementRunStatus status, int computes = 0, Guid? snapshot = null)
     {
         await using AsyncServiceScope scope = api.Services.CreateAsyncScope();
         var db = scope.ServiceProvider.GetRequiredService<WorldDbContext>();
@@ -32,7 +35,7 @@ public sealed class ArrangementRequeueTests(LedgerApiFactory api) : IAsyncLifeti
         {
             Id = Guid.CreateVersion7(),
             World = "Development",
-            SnapshotId = _snapshot.Id,
+            SnapshotId = snapshot ?? _snapshot.Id,
             PlotWidthMetres = 8,
             PlotDepthMetres = 8,
             RoadXMetres = 0,
@@ -158,5 +161,19 @@ public sealed class ArrangementRequeueTests(LedgerApiFactory api) : IAsyncLifeti
         Guid ready = await SeedRunAsync(ArrangementRunStatus.Ready);
 
         Assert.Equal(HttpStatusCode.NotFound, await FetchProblemAsync(ready));
+    }
+
+    [Fact]
+    public async Task The_problem_of_a_pending_run_is_not_made_from_an_outdated_analysis()
+    {
+        await WithFactoriesAsync();
+        string content = await api.ContentOfAsync(_snapshot.Id, ResultKind.Analysis);
+        Guid outdated = await api.CopyWithResultsAsync(_snapshot.Id, id => new StoredResult
+        {
+            SnapshotId = id, Kind = ResultKind.Analysis, Status = AnalysisStatus.Ready, Version = AnalysisDocument.CurrentVersion - 1, Content = content,
+        });
+        Guid pending = await SeedRunAsync(ArrangementRunStatus.Pending, snapshot: outdated);
+
+        Assert.Equal(HttpStatusCode.Conflict, await FetchProblemAsync(pending));
     }
 }

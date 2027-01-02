@@ -77,7 +77,7 @@ internal static class SnapshotEndpoints
 
     private static async Task<Ok<List<SnapshotSummaryResponse>>> ListAsync(WorldDbContext db, CancellationToken cancellationToken)
     {
-        IQueryable<StoredResult> analyses = db.AtCurrentVersion(ResultKind.Analysis);
+        IQueryable<StoredResult> analyses = db.ThatHold(ResultKind.Analysis);
         List<SnapshotSummaryResponse> snapshots = await db.Snapshots.AsNoTracking()
             .OrderByDescending(snapshot => snapshot.ImportedAt)
             .Select(snapshot => new SnapshotSummaryResponse(
@@ -92,7 +92,7 @@ internal static class SnapshotEndpoints
     private static async Task<Results<Ok<SnapshotResponse>, NotFound>> GetAsync(
         Guid id, WorldDbContext db, CancellationToken cancellationToken)
     {
-        IQueryable<StoredResult> analyses = db.AtCurrentVersion(ResultKind.Analysis);
+        IQueryable<StoredResult> analyses = db.ThatHold(ResultKind.Analysis);
         var found = await db.Snapshots.AsNoTracking()
             .Where(snapshot => snapshot.Id == id)
             .Select(snapshot => new

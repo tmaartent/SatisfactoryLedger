@@ -34,4 +34,29 @@ internal static class StoredCopies
         await db.SaveChangesAsync(TestContext.Current.CancellationToken);
         return copy.Id;
     }
+
+    public static async Task<string> ContentOfAsync(this LedgerApiFactory api, Guid snapshot, ResultKind kind)
+    {
+        await using AsyncServiceScope scope = api.Services.CreateAsyncScope();
+        return (await scope.ServiceProvider.GetRequiredService<WorldDbContext>().CurrentContentAsync(snapshot, kind, TestContext.Current.CancellationToken))!;
+    }
+
+    public static async Task WaitUntilCurrentAsync(this LedgerApiFactory api, ResultKind kind, params Guid[] snapshots)
+    {
+        DateTime giveUp = DateTime.UtcNow.AddMinutes(1);
+        while (DateTime.UtcNow < giveUp)
+        {
+            await using AsyncServiceScope scope = api.Services.CreateAsyncScope();
+            var db = scope.ServiceProvider.GetRequiredService<WorldDbContext>();
+            List<Guid> waiting = await db.WithoutCurrent(kind).Select(snapshot => snapshot.Id).ToListAsync(TestContext.Current.CancellationToken);
+            if (!snapshots.Intersect(waiting).Any())
+            {
+                return;
+            }
+
+            await Task.Delay(100, TestContext.Current.CancellationToken);
+        }
+
+        throw new TimeoutException($"The {kind} results weren't worked out again within a minute");
+    }
 }

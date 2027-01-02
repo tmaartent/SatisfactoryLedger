@@ -1,8 +1,12 @@
 using System.Net;
 using System.Net.Http.Json;
+using System.Text.Json.Nodes;
 
 using SatisfactoryLedger.AnalysisService;
 using SatisfactoryLedger.Api.IntegrationTests.Catalog;
+using SatisfactoryLedger.World.Analysis;
+using SatisfactoryLedger.World.Contracts.Analysis;
+using SatisfactoryLedger.World.StoredResults;
 
 namespace SatisfactoryLedger.Api.IntegrationTests.World;
 
@@ -30,8 +34,16 @@ public sealed class WorldArrangementApiTests(LedgerApiFactory api) : IAsyncLifet
         return ValueTask.CompletedTask;
     }
 
-    private Task<HttpResponseMessage> RequestAsync(object settings) =>
-        _client.PostAsJsonAsync($"/api/v1/world/snapshots/{_snapshot.Id}/arrangements", settings, TestContext.Current.CancellationToken);
+    private Task<HttpResponseMessage> RequestAsync(object settings) => RequestAsync(_snapshot.Id, settings);
+
+    private Task<HttpResponseMessage> RequestAsync(Guid snapshot, object settings) =>
+        _client.PostAsJsonAsync($"/api/v1/world/snapshots/{snapshot}/arrangements", settings, TestContext.Current.CancellationToken);
+
+    private static async Task<(string Code, string Detail)> ProblemOfAsync(HttpResponseMessage response)
+    {
+        JsonNode problem = (await response.Content.ReadFromJsonAsync<JsonNode>(TestContext.Current.CancellationToken))!;
+        return (problem["code"]!.GetValue<string>(), problem["detail"]!.GetValue<string>());
+    }
 
     private async Task<Arrangement> ReadyAsync(Guid id)
     {
@@ -65,6 +77,39 @@ public sealed class WorldArrangementApiTests(LedgerApiFactory api) : IAsyncLifet
         Assert.All(ready.Factories, factory => Assert.NotNull(factory.Proposed));
         Assert.True(ready.Summary.Cost <= ready.Summary.CostNow, $"{ready.Summary.Cost} > {ready.Summary.CostNow}");
         Assert.Contains(ready.Links, link => link.Belts > 0);
+    }
+
+    [Fact]
+    public async Task An_arrangement_waits_for_the_new_analysis_when_the_ready_one_is_outdated_and_asks_for_it()
+    {
+        await _client.WaitUntilEverythingIsWorkedOutAsync(_snapshot.Id);
+        string content = await api.ContentOfAsync(_snapshot.Id, ResultKind.Analysis);
+        Guid outdated = await api.CopyWithResultsAsync(_snapshot.Id, id => new StoredResult
+        {
+            SnapshotId = id, Kind = ResultKind.Analysis, Status = AnalysisStatus.Ready, Version = AnalysisDocument.CurrentVersion - 1, Content = content,
+        });
+        var settings = new { footprints = true, seconds = 1 };
+
+        HttpResponseMessage refused = await RequestAsync(outdated, settings);
+        await api.WaitUntilCurrentAsync(ResultKind.Analysis, outdated);
+        HttpResponseMessage accepted = await RequestAsync(outdated, settings);
+
+        Assert.Equal((HttpStatusCode.Conflict, HttpStatusCode.Accepted), (refused.StatusCode, accepted.StatusCode));
+        Assert.Equal("World.AnalysisNotReady", (await ProblemOfAsync(refused)).Code);
+    }
+
+    [Fact]
+    public async Task An_arrangement_of_a_snapshot_whose_analysis_failed_is_refused_with_the_reason()
+    {
+        Guid failed = await api.CopyWithResultsAsync(_snapshot.Id, id => new StoredResult
+        {
+            SnapshotId = id, Kind = ResultKind.Analysis, Status = AnalysisStatus.Failed, Version = AnalysisDocument.CurrentVersion, Error = "Something went wrong",
+        });
+
+        HttpResponseMessage refused = await RequestAsync(failed, new { footprints = true, seconds = 1 });
+
+        Assert.Equal(HttpStatusCode.Conflict, refused.StatusCode);
+        Assert.Equal(("World.AnalysisFailed", "Something went wrong"), await ProblemOfAsync(refused));
     }
 
     [Fact]

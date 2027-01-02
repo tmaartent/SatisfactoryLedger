@@ -5,6 +5,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Routing;
 using Microsoft.EntityFrameworkCore;
 
+using SatisfactoryLedger.World.Analysis;
 using SatisfactoryLedger.World.Contracts.Arrangement;
 using SatisfactoryLedger.World.Domain.Arrangement;
 using SatisfactoryLedger.World.Factories;
@@ -119,7 +120,17 @@ internal static class ArrangementEndpoints
             return TypedResults.NotFound();
         }
 
-        if (await db.ReadyContentAsync(id, ResultKind.Analysis, cancellationToken) is null)
+        StoredOfSnapshot analysis = await outbox.StoredOfSnapshotAsync(id, ResultKind.Analysis, cancellationToken);
+        if (analysis.Error is { } error)
+        {
+            return TypedResults.Problem(
+                title: AnalysisEndpoints.AnalysisFailedTitle,
+                detail: error,
+                statusCode: StatusCodes.Status409Conflict,
+                extensions: new Dictionary<string, object?> { ["code"] = AnalysisEndpoints.AnalysisFailedCode });
+        }
+
+        if (analysis.Content is null)
         {
             return TypedResults.Problem(
                 title: "The snapshot isn't analysed yet",
